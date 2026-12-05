@@ -249,10 +249,11 @@ streamlit run src/voiceguard/dashboard/app.py --server.port 8501
 The dashboard will be available at `http://localhost:8501`. It connects to the API at `VOICEGUARD_API_BASE_URL` (default `http://localhost:8000`).
 
 Dashboard features:
-- **Overview:** System health, session statistics, aggregate finding metrics.
-- **Single Audit:** Load sample conversations, inspect events, run audits, view detailed findings by severity and engine.
-- **Batch Audit:** Select multiple conversations, run batch audits, view summary metrics, export results as JSON or CSV.
-- **Configuration:** View active policies, invariants, semantic categories, semantic engine status, and risk engine configuration.
+- **Overview:** API health, session audit metrics, risk distribution, engine findings, and recent audit activity.
+- **Audit Conversations:** Sample selection or JSON upload, editable JSON validation, conversation timelines, single and batch audits, engine stages, evidence-backed findings, and batch export.
+- **How It Works:** Actual orchestrator architecture, engine responsibilities, detection boundaries, and violation-type explanations.
+- **Performance:** Measured engine and API benchmark artifacts, latency, throughput, batch performance, and findings from the synthetic test environment.
+- **Policies & Configuration:** Read-only P001-P008 policies, INV001-INV006 invariants, SEM001-SEM006 categories, provider status, and risk settings.
 
 ### One-Command Execution
 
