@@ -4,7 +4,7 @@ This document defines the policy categories that VoiceGuard enforces through the
 
 ## Implementation Status
 
-Eight policies (P001 through P008) are implemented in the Rule Engine (`src/voiceguard/engines/rules/`). Six invariants (INV001 through INV006) are implemented in the Invariant Engine (`src/voiceguard/engines/invariants/`). Detection uses deterministic pattern matching, sequence analysis, and state machine verification. No semantic engine is implemented yet.
+Eight policies (P001 through P008) are implemented in the Rule Engine (`src/voiceguard/engines/rules/`). Six invariants (INV001 through INV006) are implemented in the Invariant Engine (`src/voiceguard/engines/invariants/`). Detection uses deterministic pattern matching, sequence analysis, and state machine verification.
 
 ## Implemented Policies (Rule Engine)
 
@@ -156,7 +156,7 @@ The Invariant Engine uses deterministic state machine verification to enforce sy
 | `high` | 65 | Prioritized compliance review |
 | `critical` | 90 | Immediate alert and supervisor review |
 
-Exact risk aggregation formulas and threshold overrides will be finalized during Risk Engine implementation.
+Exact risk aggregation formulas and threshold overrides are configured in the Risk Engine.
 
 ## Detection Limitations Summary
 
@@ -184,9 +184,3 @@ All implemented policies and invariants use deterministic pattern matching, sequ
 | Auth state integrity | Invariant Engine (INV003) | State machine tracking failed vs verified |
 | Chronological ordering | Invariant Engine (INV004) | Original event sequence analysis |
 | Events after closure | Invariant Engine (INV005) | Lifecycle state tracking |
-
-## Planned Enhancements
-
-- Semantic Engine for contextual understanding and intent classification
-- Risk Engine for severity-weighted aggregation and evidence bundling
-- Configurable pattern management via YAML policy files

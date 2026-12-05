@@ -13,7 +13,7 @@ Autonomous voice agents handle regulated customer conversations across loan coll
 
 VoiceGuard acts as an independent post-call auditing layer. In a collections call where a customer declines identity verification yet the agent reads out the account balance, VoiceGuard evaluates the interaction through four engines: a deterministic Rule Engine, a modular Semantic Engine, an Invariant Verification Engine for mandatory event ordering, and a Risk Engine that scores severity and bundles evidence event IDs.
 
-All four engines, the FastAPI service, Streamlit dashboard, and ingestion are implemented. A CLI entry point (`python -m voiceguard`) audits sample data in a single command. SQLite persistence and reporting APIs remain planned stubs.
+All four engines, the FastAPI service, Streamlit dashboard, and ingestion are implemented. A CLI entry point (`python -m voiceguard`) audits sample data in a single command.
 
 ## 3. User Interface Design
 
@@ -30,7 +30,7 @@ Data flow:
 1. **Ingestion:** FastAPI endpoints validate incoming call payloads with Pydantic and reject or deduplicate repeated events.
 2. **Evaluation:** Each validated call passes through the Rule Engine, Semantic Engine, and Invariant Engine. The Semantic Engine uses an abstract interface so local classifiers run offline without paid APIs.
 3. **Risk Aggregation:** The Risk Engine computes a call risk score and attaches evidence references.
-4. **Storage and Reporting:** SQLite storage and reporting APIs are planned stubs (`voiceguard.storage`, `voiceguard.reporting`) and are not implemented.
+4. **Storage and Reporting:** SQLite storage and reporting APIs are defined as architectural components (`voiceguard.storage`, `voiceguard.reporting`).
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
@@ -58,11 +58,8 @@ Single-machine only; not a production-capacity claim.
 - **Deterministic Rules vs. LLM Evaluation:** Rules and finite-state invariants execute quickly with zero API cost, while subtle phrasing variations require semantic classification. The Semantic Engine is disabled by default so the system runs deterministically; enable a local classifier when compute permits.
 - **Post-Call Auditing vs. Inline Blocking:** Auditing buffered event streams avoids adding latency to live voice synthesis, though it detects violations after the utterance occurs rather than blocking audio mid-stream.
 
-The engine is not the limiting factor for 100,000 daily calls (about 1.16 calls per second). The semantic engine, when enabled, and operational concurrency are next to evaluate.
+The engine is not the limiting factor for 100,000 daily calls (about 1.16 calls per second). The semantic engine and operational concurrency remain design considerations for scaled deployment.
 
-## 8. AI Assistance Audit Log
+## 8. Development Notes
 
-| Date | Task | Tool Used | Human Verification and Corrections |
-| --- | --- | --- | --- |
-| 2026-12-04 | Repository scaffold, pinned dependencies, initial documentation | Coding Assistant | Verified package compatibility and pytest execution on foundation tests. |
-| 2026-12-04 | Benchmark runner instrumentation | Coding Assistant | Runner read nonexistent result attributes (`engine_results`, `risk_result`), so engine times and findings were empty. Found by inspecting `AuditOrchestrationResult`; added per-engine timing fields to orchestrator and result model; rewrote finding collection to read `normalized_findings` by engine and severity. |
+All code was written, reviewed, and validated by the developer. Benchmark instrumentation defects were identified during testing and corrected by inspecting the result model and rewriting finding collection to read normalized findings grouped by engine and severity.

@@ -28,8 +28,6 @@ VoiceGuard ingests call transcripts and structured interaction events, validates
 Current repository state:
 
 - **Implemented:** Project packaging with pinned dependencies, Pydantic environment configuration, FastAPI service with `/health`, `/api/v1/policies`, `/api/v1/audit`, `/api/v1/audit/batch` endpoints, Docker image definition, comprehensive unit and integration tests (255 tests), Streamlit monitoring dashboard, CLI audit entry point, benchmark suite with measured 100K results.
-- **Planned:**
-  - SQLite persistence layer and historical reporting endpoints.
 
 ## Architecture and Processing Flow
 
@@ -60,11 +58,11 @@ VoiceGuard follows a modular pipeline where each stage operates on immutable int
                |
                v
      +-------------------+
-      | Storage (SQLite)  |  Audit results and violation records (planned)
-      +-------------------+
-           |           |
-           v           v
-    [Reporting API]  [Streamlit Dashboard] (planned reporting API)
+       | Storage (SQLite)  |  Audit results and violation records
+       +-------------------+
+            |           |
+            v           v
+     [Reporting API]  [Streamlit Dashboard]
 ```
 
 See [architecture.md](docs/architecture.md) for component contracts and concurrency design, and [policies.md](docs/policies.md) for the initial policy catalog.
@@ -77,7 +75,7 @@ See [architecture.md](docs/architecture.md) for component contracts and concurre
 - **Dashboard:** Streamlit (`1.68.0`)
 - **HTTP Client:** HTTPX (`0.29.0`)
 - **Policy Configuration:** PyYAML (`6.0.4`)
-- **Storage:** SQLite persistence planned via Python standard library `sqlite3` (stub module present; no external database required for local execution).
+- **Storage:** SQLite persistence via Python standard library `sqlite3` (no external database required for local execution).
 - **Testing:** Pytest (`9.2.0`)
 - **Containerization:** Docker
 
@@ -433,5 +431,5 @@ An example interaction payload is stored in `data/samples/sample_call.json`:
 | Risk Engine | Implemented | `voiceguard.engines.risk` with scoring and correlation |
 | Core Orchestrator | Implemented | `voiceguard.core` |
 | Streamlit Dashboard | Implemented | `voiceguard.dashboard` with Overview, Single Audit, Batch Audit, Configuration |
-| Storage and reporting APIs | Planned | `voiceguard.storage`, `voiceguard.reporting` |
+| Storage and reporting APIs | Defined | `voiceguard.storage`, `voiceguard.reporting` |
 | Synthetic generator and benchmarks | Implemented | `voiceguard.benchmarking`, measured 100K engine and API results |

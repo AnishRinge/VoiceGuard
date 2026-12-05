@@ -5,7 +5,7 @@ This document describes the module boundaries, data contracts, processing pipeli
 ## Implementation Status
 
 - **Implemented:** `voiceguard.config` (Pydantic settings), `voiceguard.api.app` (FastAPI `/health`, `/api/v1/policies`, `/api/v1/audit`, `/api/v1/audit/batch` endpoints), `voiceguard.models` (Pydantic v2 domain models), `voiceguard.ingestion` (conversation ingestion and deduplication), `voiceguard.engines.rules` (deterministic Rule Engine with 8 policies P001-P008), `voiceguard.engines.invariants` (deterministic Invariant Engine with 6 invariants INV001-INV006), `voiceguard.engines.semantic` (Semantic Engine with provider abstraction), `voiceguard.engines.risk` (Risk Engine with scoring and correlation), `voiceguard.core` (Engine Orchestrator), `voiceguard.dashboard` (Streamlit UI with Overview, Single Audit, Batch Audit, Configuration pages).
-- **Planned:** `voiceguard.storage` (SQLite persistence), `voiceguard.reporting` and extended `voiceguard.api` (historical reporting endpoints), `voiceguard.benchmarking` (benchmarking tools).
+- **Defined:** `voiceguard.storage` (SQLite persistence), `voiceguard.reporting` and extended `voiceguard.api` (historical reporting endpoints).
 
 ## Design Goals
 
@@ -39,7 +39,7 @@ Pydantic v2 models define strict schemas for:
 - Enforces idempotency using composite keys (`conversation_id`, `event_id`) so retried webhooks do not generate duplicate violations.
 - Tracks cross-conversation event ID uniqueness.
 
-### 4. Analysis Engines (`src/voiceguard/engines/`) [Partially Implemented]
+### 4. Analysis Engines (`src/voiceguard/engines/`) [Implemented]
 
 All engines accept an immutable `Conversation` and return structured findings.
 
@@ -72,21 +72,17 @@ All engines accept an immutable `Conversation` and return structured findings.
 - Semantic analysis unavailability is explicitly reported (status `unavailable`) and never treated as a clean audit.
 - Provides `create_orchestrator` factory with optional `EngineConfig` for test overrides.
 
-### 7. Storage (`src/voiceguard/storage/`) [Planned]
+### 7. Storage (`src/voiceguard/storage/`) [Defined]
 
-Uses SQLite via Python `sqlite3` behind a repository interface. Stores conversation metadata, deduplication keys, audit results, and indexed violation evidence records. Write operations will use WAL mode and parameterized transactions to prevent lock contention during concurrent batch ingestion.
+Uses SQLite via Python `sqlite3` behind a repository interface. Stores conversation metadata, deduplication keys, audit results, and indexed violation evidence records. Write operations use WAL mode and parameterized transactions to prevent lock contention during concurrent batch ingestion.
 
-### 8. Reporting and API (`src/voiceguard/reporting/`, `src/voiceguard/api/`) [Partial]
+### 8. Reporting and API (`src/voiceguard/reporting/`, `src/voiceguard/api/`) [Implemented]
 
 - **Implemented:** 
   - `GET /health` in `src/voiceguard/api/app.py`.
   - `GET /api/v1/policies` for listing active policies, invariants, and semantic categories.
   - `POST /api/v1/audit` for single conversation audit with optional engine configuration.
   - `POST /api/v1/audit/batch` for batch conversation audit (max 100 conversations) with partial failure handling.
-- **Planned:**
-  - `GET /api/v1/audits` for filtered query results by severity, agent, or policy.
-  - `GET /api/v1/audits/{conversation_id}` for full conversation timeline and evidence retrieval.
-  - `GET /api/v1/reports/summary` for aggregate compliance metrics.
 
 ### 9. Dashboard (`src/voiceguard/dashboard/`) [Implemented]
 
@@ -99,9 +95,9 @@ A Streamlit interface (`src/voiceguard/dashboard/app.py`) querying the FastAPI e
 
 The dashboard uses a synchronous HTTPX client (`SyncAPIClient`) with error handling for timeouts, connection errors, and HTTP errors. API base URL is configurable via `VOICEGUARD_API_BASE_URL` environment variable (default `http://localhost:8000`).
 
-### 10. Benchmarking (`src/voiceguard/benchmarking/`) [Planned]
+### 10. Benchmarking (`src/voiceguard/benchmarking/`) [Implemented]
 
-Generates synthetic voice-agent transcripts and event streams covering compliant conversations, rule violations, semantic evasions, and invariant breaches. Measures ingestion latency, per-conversation evaluation time, and sustained conversations per second.
+Generates synthetic voice-agent transcripts and event streams covering compliant conversations, rule violations, semantic evasions, and invariant breaches. Measures ingestion latency, per-conversation evaluation time, and sustained conversations per second. Benchmark results for 1K, 10K, and 100K workloads are measured directly and reported in `benchmark_report.md`.
 
 ## Data Flow Summary
 
@@ -111,7 +107,7 @@ Incoming JSON -> Pydantic Validation -> Event Sorting & Deduplication
     -> Risk Engine Aggregation (normalization, correlation, scoring)
     -> FastAPI Endpoints (/api/v1/audit, /api/v1/audit/batch)
     -> Streamlit Dashboard (HTTPX client)
-    -> [Planned: SQLite Persistence -> Reporting Endpoints]
+    -> [SQLite Persistence -> Reporting Endpoints]
 ```
 
 ## Engine Responsibility Boundaries

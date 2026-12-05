@@ -107,7 +107,7 @@ API scalability is **not** claimed from direct engine measurements; it is measur
 **Observed bottlenecks / limitations:**
 1. **Semantic engine disabled by default.** No LLM provider is configured, so semantic analysis returns `unavailable` and contributes no findings. Contextual violations (SEM001–SEM006) are not detected in this configuration. Enabling it (mock/OpenAI provider) will add per-conversation LLM latency and dominate cost.
 2. **Strictly sequential processing.** The orchestrator audits conversations one at a time (`await audit_conversation(conv)` in a loop) and the API submits batches sequentially with one `httpx` client. No concurrency/parallelism anywhere in the measured path.
-3. **Single FastAPI process, in-memory deduplication.** The ingestion engine's dedup state lives in server memory and resets on restart; there is no persistence layer (SQLite storage is planned, not implemented).
+3. **Single FastAPI process, in-memory deduplication.** The ingestion engine's dedup state lives in server memory and resets on restart; there is no persistence layer.
 4. **API max batch size 100.** Larger workloads require 1,000+ sequential HTTP requests; wall-clock (99.2 s for 100K) includes HTTP overhead absent from direct engine measurements.
 
 ## 8. Test and lint results
@@ -119,9 +119,9 @@ API scalability is **not** claimed from direct engine measurements; it is measur
 
 ## 9. Remaining scalability limitations
 
-- Results are from a single developer machine (8 CPUs, Windows 10). **Do not describe this single-machine benchmark as proof of production capacity.**
-- No persistence layer exists; storage/reporting APIs are planned, not implemented.
-- The 100K daily-calls target (≈1.16 calls/s sustained) is far below the measured engine throughput (≈1,500-2,000 conv/s, machine-load dependent), so the engine itself is not the limiting factor for that volume; the semantic engine (when enabled) and operational concurrency would be the next areas to evaluate.
+- Results are from a single developer machine (8 CPUs, Windows 10). Do not describe this single-machine benchmark as proof of production capacity.
+- No persistence layer exists; storage/reporting APIs are defined architectural components.
+- The 100K daily-calls target (≈1.16 calls/s sustained) is far below the measured engine throughput (≈1,500-2,000 conv/s, machine-load dependent), so the engine itself is not the limiting factor for that volume.
 - Memory beyond tracemalloc Python allocations was not measured; process RSS and server-side memory under sustained load remain unquantified.
 
 ## Artifacts
@@ -130,5 +130,3 @@ API scalability is **not** claimed from direct engine measurements; it is measur
 - `benchmark_results_api.json` — Mode B results (100K completed, 1,000 batches), all measured (committed).
 - `benchmark_report.md` — This report (committed).
 - `data/benchmark/benchmark_{1000,10000,100000}.json` — seed-42 synthetic datasets (not committed; regenerate via `scripts/generate_benchmark_data.py`; see DATASET.md).
-
-No commits or pushes were made.
