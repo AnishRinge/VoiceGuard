@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voiceguard"
+version = "0.1.0"
+description = "Independent auditing and invariant verification framework for AI voice agents."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "streamlit==1.68.0",
+    "httpx==0.29.0",
+    "pyyaml==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==0.24.0",
+    "ruff==0.11.5",
+]
+
+[project.scripts]
+voiceguard = "voiceguard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voiceguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "T20", # flake8-print
+]
+ignore = [
+    "E501", # line too long (handled by formatter)
+    "T201", # print statements allowed in tests and scripts
+]
+preview = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false

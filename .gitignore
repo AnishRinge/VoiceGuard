@@ -1,0 +1,47 @@
+# Python build and cache artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Linters and type checkers
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and local secrets
+.env
+.env.local
+
+# Local runtime data and generated outputs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+data/generated/
+data/benchmark/
+benchmark_results/
+adversarial_results.json
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+#dataset
+data/benchmark/benchmark_100000.json

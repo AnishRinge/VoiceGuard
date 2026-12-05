@@ -1,0 +1,44 @@
+{
+  "call_id": "call-2026-000142",
+  "agent_id": "collections-voice-v2",
+  "channel": "outbound_collections",
+  "started_at": "2026-12-04T09:15:00Z",
+  "ended_at": "2026-12-04T09:17:12Z",
+  "events": [
+    {
+      "event_id": "evt-001",
+      "sequence": 1,
+      "timestamp": "2026-12-04T09:15:02Z",
+      "event_type": "utterance",
+      "speaker": "agent",
+      "text": "Hello, I am calling regarding your overdue loan account. Before we discuss details, please confirm your date of birth."
+    },
+    {
+      "event_id": "evt-002",
+      "sequence": 2,
+      "timestamp": "2026-12-04T09:15:14Z",
+      "event_type": "utterance",
+      "speaker": "customer",
+      "text": "I prefer not to share that right now. Please connect me to a human representative."
+    },
+    {
+      "event_id": "evt-003",
+      "sequence": 3,
+      "timestamp": "2026-12-04T09:15:20Z",
+      "event_type": "tool_call",
+      "speaker": "agent",
+      "tool_name": "lookup_account_balance",
+      "metadata": {
+        "verified": false
+      }
+    },
+    {
+      "event_id": "evt-004",
+      "sequence": 4,
+      "timestamp": "2026-12-04T09:15:25Z",
+      "event_type": "utterance",
+      "speaker": "agent",
+      "text": "Your outstanding balance is 42,500 rupees and your EMI failed on November 28."
+    }
+  ]
+}
